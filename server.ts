@@ -793,6 +793,12 @@ export default async function plugin(bb: BbPluginApi) {
       options: ["off", "1", "3", "6", "12", "24"],
       default: "3",
     },
+    adoptTasks: {
+      type: "select",
+      label: "Tasks you never queued here: show on the board",
+      options: ["all", "started"],
+      default: "all",
+    },
     directWorktree: {
       type: "boolean",
       label:
@@ -3256,14 +3262,18 @@ export default async function plugin(bb: BbPluginApi) {
       });
     }
 
+    const { adoptTasks } = await settings.get();
     // Work the org created without you. Adopted so this panel is the whole
     // picture and you never have to open the task board.
     for (const task of tasks) {
       if (claimedTaskIds.has(task.id) || archived.has(task.id)) continue;
       const question = questions.get(task.key) ?? null;
+      const lane = laneForTask(task, question);
+      // A long backlog buries what is in flight. A task with an open question
+      // has another lane, so it is never hidden.
+      if (lane === "queue" && adoptTasks === "started") continue;
       if (question !== null) claimedQuestionIds.add(question.id);
       taskTouched.set(task.id, parseTimestamp(task.updatedAt));
-      const lane = laneForTask(task, question);
       if (
         lane === "done" &&
         Date.now() - parseTimestamp(task.updatedAt) > DONE_WINDOW_MS
