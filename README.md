@@ -310,6 +310,10 @@ handoff contract requires), delivers comments to whoever is working a task, and
 outlives the threads. You should never have to open it: every card mirrors what
 it holds.
 
+With a long backlog in Tasks, set `adoptTasks` to `started`: tasks you never
+queued here then appear only once they are in progress, in review or done, or
+carry an open question.
+
 ## Develop
 
 ```
